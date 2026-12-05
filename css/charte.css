@@ -1,0 +1,19 @@
+/* Charte v2 « Dossier classé » : papier, carton, encre, un seul rouge par écran */
+:root{
+  --papier:#ECE4D3; --carton:#F6F0E2; --carton-clair:#FBF7EC;
+  --encre:#16130F; --tampon:#C8321A; --surligneur:#F4C430;
+  --gris:#5A5244; --gris-clair:#C9C0AB; --gris-moyen:#8D8574;
+  --titre:Anton,Impact,sans-serif;
+  --texte:'IBM Plex Sans',system-ui,sans-serif;
+  --code:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--papier);color:var(--encre);font-family:var(--texte)}
+button{font-family:var(--texte);cursor:pointer}
+button:focus-visible{outline:3px solid var(--surligneur);outline-offset:2px}
+@keyframes secouer{0%{transform:translateX(0)}15%{transform:translateX(-12px)}30%{transform:translateX(10px)}45%{transform:translateX(-8px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+@keyframes surgir{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes tamponner{0%{transform:rotate(-8deg) scale(2.2);opacity:0}70%{transform:rotate(-8deg) scale(.95);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+@keyframes pulser{0%,100%{box-shadow:4px 4px 0 var(--encre)}50%{box-shadow:4px 4px 0 var(--encre),0 0 0 6px var(--surligneur)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
