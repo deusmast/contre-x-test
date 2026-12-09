@@ -239,7 +239,7 @@
       if (robot) robot.classList.remove("secoue");
       message(null); majCode(null, null);
       for (var h in casesDom) casesDom[h].classList.remove("halo");
-      Array.prototype.forEach.call(zone.querySelectorAll(".tampon-indice"), function (t) { t.parentNode.removeChild(t); });
+      Array.prototype.forEach.call(zone.querySelectorAll(".tampon-indice"), function (t) { t.parentNode.classList.remove("a-indice"); t.parentNode.removeChild(t); });
       if (alarme) { alarme.classList.remove("sonne"); }
     }
     function montrerAide(n) {
@@ -252,7 +252,7 @@
     // tampon rouge « INDICE » sur la case où la sonde s'est arrêtée (ou sur la sonde, faute de case)
     function tamponIndice(cible) {
       var hote = (cible && casesDom[cible.x + "," + cible.y]) || robot || scene; if (!hote) return;
-      hote.appendChild(el("span", "tampon-indice", "Indice"));
+      hote.classList.add("a-indice"); hote.appendChild(el("span", "tampon-indice", "Indice"));
     }
     function texteEchec(raison, ligne) {
       var t = (piece.echecs && piece.echecs[raison]) || ECHECS_PAR_DEFAUT[raison] || ECHECS_PAR_DEFAUT.court;
