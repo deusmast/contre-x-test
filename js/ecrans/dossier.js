@@ -117,14 +117,30 @@
       confirmer("Recommencer à zéro ?", "Toutes les pièces résolues et les fiches de " + profil.nom + " seront effacées. Cette action est définitive.", "Oui, tout effacer", function () { Sauvegarde.recommencer(); actions.rafraichir(); });
     });
     pied.appendChild(bChg); pied.appendChild(bRev); pied.appendChild(bRec);
+
+    // envoi du journal de test (seulement si un destinataire est réglé et qu'il y a quelque chose à envoyer)
+    if (window.Journal && Journal.cible() && profil.journal && profil.journal.length) {
+      var envoi = el("div", "envoi");
+      var bEnv = el("button", "btn second", "Envoyer mon journal de test"); bEnv.type = "button";
+      var info = el("p", "note-petite"); info.setAttribute("role", "status");
+      bEnv.addEventListener("click", function () {
+        confirmer("Envoyer ton journal ?", "Ton prénom, tes temps, tes essais et tes avis seront envoyés à la personne qui t'a donné le jeu.", "Oui, envoyer", function () {
+          bEnv.disabled = true; info.textContent = "Envoi…";
+          Journal.envoyer(profil).then(
+            function () { info.textContent = "Journal envoyé. Merci !"; },
+            function () { bEnv.disabled = false; info.textContent = "Pas parti. Vérifie la connexion, puis réessaie."; });
+        }, "Pas maintenant");
+      });
+      envoi.appendChild(bEnv); envoi.appendChild(info); droite.insertBefore(envoi, pied);
+    }
   }
 
   // Fenêtre de confirmation (jamais d'effacement en un seul clic)
-  function confirmer(titre, texte, libOui, onOui) {
+  function confirmer(titre, texte, libOui, onOui, libNon) {
     var fond = el("div", "modale-fond"); var m = el("div", "modale"); m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
     m.appendChild(el("h2", null, titre)); m.appendChild(el("p", null, texte));
     var a = el("div", "actions");
-    var non = el("button", "btn jaune", "Non, garder"); non.type = "button";
+    var non = el("button", "btn jaune", libNon || "Non, garder"); non.type = "button";
     var oui = el("button", "btn second", libOui); oui.type = "button";
     function fermer() { document.body.removeChild(fond); }
     non.addEventListener("click", fermer); oui.addEventListener("click", function () { fermer(); onOui(); });

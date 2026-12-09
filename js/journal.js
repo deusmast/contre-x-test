@@ -35,14 +35,14 @@
     },
     avis: function (entree, v) { Sauvegarde.journalAvis(entree, v); },
 
-    // ---- texte du résumé
-    resume: function () {
+    // ---- texte du résumé (tous les joueurs, ou un seul si on le précise)
+    resume: function (seul) {
       var L = [];
       L.push("JOURNAL DE TEST — Contre X, Le dossier Écho " + VERSION_JEU);
       L.push("Date : " + new Date().toLocaleString("fr-FR"));
-      L.push("Appareil : " + (navigator.userAgent || "?") + " | écran " + window.innerWidth + "x" + window.innerHeight);
+      L.push("Appareil : " + (navigator.maxTouchPoints > 0 ? "tactile" : "souris") + " | écran " + window.innerWidth + "x" + window.innerHeight);
       L.push("(temps = temps réellement passé sur la pièce, onglet visible ; aide = niveau le plus haut utilisé 0 à 3)");
-      Sauvegarde.tousLesProfils().forEach(function (p) {
+      (seul ? [seul] : Sauvegarde.tousLesProfils()).forEach(function (p) {
         L.push(""); L.push("=== Joueur : " + p.nom + " ===");
         var j = p.journal || [];
         if (!j.length) { L.push("(aucune pièce jouée)"); return; }
@@ -55,6 +55,23 @@
         L.push("Avis : trop facile " + avis.facile + ", bien " + avis.bien + ", trop dur " + avis.dur);
       });
       return L.join("\n");
+    },
+
+    // ---- envoi vers un formulaire Google (voir data/envoi.js)
+    cible: function () {
+      try {
+        var u = new URL(window.ENVOI_LIEN), champ = null;
+        u.searchParams.forEach(function (v, k) { if (!champ && k.indexOf("entry.") === 0) champ = k; });
+        if (u.protocol !== "https:" || u.hostname !== "docs.google.com" || !champ || !/\/viewform$/.test(u.pathname)) return null;
+        return { url: u.origin + u.pathname.replace(/viewform$/, "formResponse"), champ: champ };
+      } catch (e) { return null; }
+    },
+    // Le navigateur ne peut pas lire la réponse de Google : « parti » ne prouve pas « bien reçu ».
+    envoyer: function (profil) {
+      var c = J.cible();
+      if (!c || navigator.onLine === false) return Promise.reject(new Error("envoi impossible"));
+      var corps = new URLSearchParams(); corps.append(c.champ, J.resume(profil));
+      return fetch(c.url, { method: "POST", mode: "no-cors", body: corps });
     },
 
     // ---- écran caché
