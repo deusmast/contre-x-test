@@ -32,7 +32,7 @@ window.PIECES.p3 = {
     "avancer(), avancer(), ouvrir_porte(), avancer(), avancer(). L'ordre compte : sans ouvrir la porte, la sonde reste bloquée devant."
   ],
   succes: "Ça marche ! La sonde a atteint le serveur.",
-  fin_radio: "Pas mal, Recrue. La porte est ouverte, mais quelqu'un est passé avant nous.",
+  fin_radio: "Pas mal. La porte est ouverte, mais quelqu'un est passé avant nous.",
   trouve: "Au sol, près de la porte : un badge. Initiales : N. F.",
   fiche: "sequence"
 };

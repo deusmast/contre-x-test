@@ -148,3 +148,69 @@
 .enq-verdict p{margin:0;font-size:15px;line-height:1.5}
 .enq-relire{display:flex;gap:8px;flex-wrap:wrap}
 .enq-relire span{border:2px solid var(--encre);padding:4px 10px;font:400 18px var(--titre);text-transform:uppercase;background:var(--carton-clair)}
+
+/* Ce que tu sais d'Écho (09/12) */
+.fiche-echo-tete{display:flex;align-items:center;gap:10px}
+.fiche-echo-tete img{width:44px;height:44px;object-fit:cover;object-position:top;border-radius:50%;border:2px solid var(--encre);background:var(--carton-clair)}
+.fiche-echo-liste{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.4}
+.fiche-echo-liste .censure{height:12px;margin-top:3px}
+.fiche-echo h2{font-size:20px}
+
+/* Prologue « Ta première nuit » (09/12) */
+.ouv{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;position:relative}
+.ouv-passer{position:absolute;top:16px;right:20px;background:none;border:none;font:500 13px var(--code);letter-spacing:.08em;color:var(--gris);padding:6px}
+.ouv-passer:hover{text-decoration:underline}
+.ouv-passer.clair{color:var(--gris-clair)}
+.ouv-carte{width:min(600px,100%);background:var(--carton);border:3px solid var(--encre);box-shadow:8px 8px 0 var(--encre);padding:28px 30px;display:flex;flex-direction:column;gap:14px}
+.ouv-carte.entre{animation:surgir .45s ease both}
+.ouv-carte h1{margin:0;font:400 38px/1.05 var(--titre);text-transform:uppercase}
+.ouv-carte p{margin:0;font-size:17px;line-height:1.55}
+.ouv-carte .btn{align-self:flex-start}
+.ouv-signature{font:500 15px var(--code);align-self:flex-end;border-top:2px solid var(--encre);padding-top:4px}
+.ouv-points{display:flex;gap:8px}
+.ouv-points span{width:10px;height:10px;border:2px solid var(--encre);border-radius:50%}
+.ouv-points span.actif{background:var(--encre)}
+.ouv-badge{position:relative;align-self:center;width:300px;background:var(--carton-clair);border:3px solid var(--encre);box-shadow:5px 5px 0 var(--encre);padding:14px;display:grid;grid-template-columns:80px 1fr;grid-template-rows:auto 1fr;gap:10px 14px;transform:rotate(-1.5deg)}
+.ouv-badge-tete{grid-column:1/3;font:500 11px var(--code);letter-spacing:.12em;color:var(--gris)}
+.ouv-badge-photo{width:80px;height:96px;border:2px solid var(--encre);background:repeating-linear-gradient(45deg,var(--papier) 0 6px,var(--gris-clair) 6px 8px)}
+.ouv-badge-nom{position:relative;align-self:center;font:400 30px/1 var(--titre);letter-spacing:.04em;min-height:34px}
+.ouv-badge-barre{position:absolute;left:-4px;top:2px;height:30px;background:var(--encre);animation:barre .4s ease both}
+@keyframes barre{from{width:0}to{width:calc(100% + 8px);min-width:140px}}
+.ouv-badge-tampon{position:absolute;right:-14px;bottom:10px;transform:rotate(-8deg);border:4px solid var(--tampon);color:var(--tampon);background:var(--carton-clair);font:400 34px/1 var(--titre);text-transform:uppercase;padding:2px 12px;animation:tamponner .45s ease both}
+.ouv-greffe{font:500 15px/1.5 var(--code)!important;min-height:46px}
+.ouv-objets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.ouv-objets{grid-template-columns:1fr}}
+.ouv-objet{min-height:120px;text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--papier);border:3px solid var(--encre);box-shadow:4px 4px 0 var(--encre);color:var(--encre)}
+.ouv-objet b{font:400 20px var(--titre);text-transform:uppercase}
+.ouv-objet span{font-size:14px;line-height:1.4}
+.ouv-objet:not(.vu){animation:pulser 1.6s ease infinite}
+.ouv-objet.vu{background:var(--carton-clair);cursor:default}
+.ouv-carte.nuit{background:var(--encre);color:var(--papier);box-shadow:8px 8px 0 var(--gris)}
+.ouv-carte.nuit .etiquette{color:var(--surligneur)}
+.ouv-carte.nuit .btn.second{color:var(--papier);border-color:var(--papier)}
+.ouv-grand{font:500 20px/1.5 var(--code)!important;min-height:30px}
+
+/* Première liaison (09/12) */
+.liaison{min-height:100vh;background:var(--encre) url(../assets/decor_couloir.webp) center/cover;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
+.liaison::before{content:"";position:absolute;inset:0;background:rgba(22,19,15,.72)}
+.liaison-boite{position:relative;width:min(720px,100%);background:var(--encre);color:var(--papier);border:3px solid var(--papier);box-shadow:8px 8px 0 var(--surligneur);border-radius:4px;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.liaison-tete{display:flex;justify-content:space-between;align-items:center}
+.liaison-titre{font:500 12px var(--code);letter-spacing:.14em;color:var(--surligneur)}
+.liaison-barres{display:flex;gap:3px;align-items:flex-end;height:20px}
+.liaison-barres span{width:4px;height:6px;background:var(--surligneur)}
+.liaison.parle .liaison-barres span{animation:signal .5s ease-in-out infinite alternate}
+.liaison.parle .liaison-barres span:nth-child(2){animation-delay:.12s}
+.liaison.parle .liaison-barres span:nth-child(3){animation-delay:.24s}
+.liaison.parle .liaison-barres span:nth-child(4){animation-delay:.36s}
+@keyframes signal{from{height:4px}to{height:18px}}
+.liaison-corps{display:flex;gap:20px;align-items:flex-start}
+.liaison-pastille{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid var(--surligneur);background:var(--carton)}
+.liaison-pastille img{width:100%;height:100%;object-fit:cover;object-position:top}
+.liaison-fil{flex:1;display:flex;flex-direction:column;gap:10px;min-height:120px}
+.liaison-echo{margin:0;font:500 18px/1.6 var(--code);cursor:pointer}
+.liaison-moi{margin:0;align-self:flex-end;background:var(--surligneur);color:var(--encre);font:600 15px var(--texte);padding:6px 12px;border:2px solid var(--papier)}
+.liaison-sep{border-top:1px dashed var(--gris-moyen)}
+.liaison-choix{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;min-height:50px}
+.liaison-coupe{margin:0;font:500 13px var(--code);letter-spacing:.14em;color:var(--gris-clair);text-align:center}
+.liaison.coupee .liaison-barres span{height:2px;animation:none}
+@media (max-width:620px){.liaison-corps{flex-direction:column;align-items:center}.liaison-pastille{width:64px;height:64px}}

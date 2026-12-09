@@ -15,7 +15,7 @@ window.PIECES.p1 = {
     "Touche le bloc « Démarrer » (il est surligné), puis « Lancer la sonde ». C'est tout."
   ],
   succes: "Ça marche ! La sonde est réveillée.",
-  fin_radio: "Une sonde réveillée en moins d'une minute. Le Greffe t'a inscrit Recrue ? Bon. Pour l'instant, ça ira.",
+  fin_radio: "Une sonde réveillée en moins d'une minute. Le Greffe a écrit “Recrue” sur ton badge ? C'est le mot de Vasseur. Moi, j'attendrai que tu aies un nom.",
   trouve: "Sur son flanc, une inscription apparaît : S-3.",
   fiche: "instruction"
 };

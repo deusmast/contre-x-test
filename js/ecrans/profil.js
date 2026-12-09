@@ -32,7 +32,7 @@
     var champ = el("input"); champ.type = "text"; champ.maxLength = 20; champ.placeholder = "Ton prénom"; champ.setAttribute("aria-label", "Ton prénom"); champ.autocomplete = "off";
     var ok = el("button", "btn principal", "Commencer"); ok.type = "submit";
     form.appendChild(champ); form.appendChild(ok); carte.appendChild(form);
-    var note = el("div", "note-petite", "Ton prénom sert à garder ta progression sur cet ordinateur.");
+    var note = el("div", "note-petite", "Ton prénom reste secret. Le jeu le garde pour plus tard (et pour retrouver ta progression sur cet ordinateur).");
     carte.appendChild(note);
     if (!Sauvegarde.persistant()) {
       carte.appendChild(el("div", "alerte-petite", "Attention : ce navigateur ne peut pas enregistrer. Ta progression sera perdue à la fermeture."));

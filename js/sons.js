@@ -31,6 +31,7 @@
       if (kind === "ok") { tone(0, 0.12, 660, 0.12); tone(0.1, 0.22, 990, 0.12); }
       if (kind === "fail") { tone(0, 0.18, 160, 0.2, "sawtooth"); tone(0.16, 0.3, 110, 0.2, "sawtooth"); }
       if (kind === "stamp") tampon(force);
+      if (kind === "cale") { tone(0, 0.09, 140, 0.18, "sawtooth"); tone(0.08, 0.09, 105, 0.16, "sawtooth"); tone(0.16, 0.2, 70, 0.14, "sawtooth"); }   // moteur de la sonde qui cale
       if (kind === "radio") { tone(0, 0.1, 1046, 0.1, "square"); tone(0.2, 0.16, 1318, 0.1, "square"); }
       if (kind === "dread") { tone(0, 2.4, 55, 0.25, "sawtooth"); tone(0, 2.4, 58, 0.2, "sawtooth"); }
     } catch (e) {}

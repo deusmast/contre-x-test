@@ -1,6 +1,5 @@
 // Écran central : le Dossier (chemises des affaires, pièces et tampons, fiches, preuves).
 (function () {
-  var MESSAGE_ECHO = "Ton poste est le seul du réseau que personne ne surveille. Je ne te connais pas. C'est justement pour ça que tu m'intéresses.";
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
   // Une pièce est jouable si elle existe ET si la précédente est résolue (dans l'ordre de l'affaire).
@@ -26,7 +25,7 @@
     var haut = el("div", "dossier-haut");
     haut.appendChild(EcranProfil.logo(false));
     var nbRes = etapes.filter(function (e) { return Sauvegarde.resolue(e.id); }).length;
-    haut.appendChild(el("div", "dossier-agent", "AGENT : " + profil.nom.toUpperCase() + " · AFFAIRE 1 · " + nbRes + " PIÈCE" + (nbRes > 1 ? "S" : "") + " RÉSOLUE" + (nbRes > 1 ? "S" : "") + " SUR " + etapes.length));
+    haut.appendChild(el("div", "dossier-agent", "BADGE : RECRUE · NUIT 1 · " + nbRes + " PIÈCE" + (nbRes > 1 ? "S" : "") + " RÉSOLUE" + (nbRes > 1 ? "S" : "") + " SUR " + etapes.length));
     page.appendChild(haut);
 
     var grille = el("div", "dossier-grille"); page.appendChild(grille);
@@ -39,22 +38,22 @@
     var mission = el("div", "mission"); gauche.appendChild(mission);
     if (suivante >= 0) {
       var p = window.PIECES[etapes[suivante].id];
-      mission.appendChild(el("div", "mission-onglet", libelle(etapes[suivante], suivante, etapes) + " · MISSION DU JOUR"));
+      mission.appendChild(el("div", "mission-onglet", libelle(etapes[suivante], suivante, etapes) + " · CE SOIR"));
       mission.appendChild(el("h1", null, p.titre));
       var cadre = el("div", "mission-image"); var v = document.createElement("video");
       v.src = "assets/couloir_boucle_web.mp4"; v.poster = "assets/decor_couloir.webp"; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
       cadre.appendChild(v); var eh = el("img", "mission-echo"); eh.src = "assets/echo_base.webp"; eh.alt = "Écho"; cadre.appendChild(eh); mission.appendChild(cadre);
       var rb = el("div", "radio-pointille"); rb.appendChild(el("div", "etiquette", "ÉCHO · RADIO"));
-      var premier = nbRes === 0 && !profil.messageVu;
-      rb.appendChild(el("div", null, "« " + (premier ? MESSAGE_ECHO : p.radio) + " »")); mission.appendChild(rb);
-      var bt = el("button", "btn principal", nbRes ? "Continuer la mission" : "Commencer la mission"); bt.type = "button";
+      rb.appendChild(el("div", null, "« " + p.radio + " »")); mission.appendChild(rb);
+      var bt = el("button", "btn principal", nbRes ? "Reprendre : " + p.titre : "Commencer la nuit"); bt.type = "button";
       bt.addEventListener("click", function () { Sauvegarde.marquer("messageVu"); actions.ouvrirPiece(etapes[suivante].id); });
       mission.appendChild(bt);
     } else {
       var fini = nbRes === etapes.length;
       mission.appendChild(el("div", "mission-onglet", "AFFAIRE 1"));
       mission.appendChild(el("h1", null, fini ? "Affaire classée" : "À suivre"));
-      mission.appendChild(el("p", "note-petite", fini ? "Toutes les pièces de l'affaire 1 sont résolues." : "L'affaire 1 est classée. Les affaires suivantes arrivent dans une prochaine version de test."));
+      mission.appendChild(el("p", "note-petite", fini ? "Toutes les pièces de l'affaire 1 sont résolues. La nuit 2 arrive dans une prochaine version de test." : "L'affaire 1 est classée. Les affaires suivantes arrivent dans une prochaine version de test."));
+      if (fini) { var rf = el("div", "radio-pointille"); rf.appendChild(el("div", "etiquette", "ÉCHO · RADIO")); rf.appendChild(el("div", null, "« Dors un peu. Demain, on apprend à se souvenir. »")); mission.appendChild(rf); }
     }
 
     // pièces de l'affaire 1
@@ -99,6 +98,19 @@
       c.appendChild(el("div", "mot", f.mot)); c.appendChild(el("p", null, f.sens)); fiches.appendChild(c);
     });
     if (!profil.fiches.length) { var vide = el("div", "fiche-vide"); vide.appendChild(el("span", "censure")); fiches.appendChild(vide); }
+    // ce que tu sais d'Écho (se remplit au fil des pièces)
+    if (window.ECHO_FICHE) {
+      var fe = el("div", "carte-fiches petite fiche-echo"); droite.appendChild(fe);
+      var teteE = el("div", "fiche-echo-tete"); var imE = el("img"); imE.src = "assets/echo_base.webp"; imE.alt = "";
+      teteE.appendChild(imE); teteE.appendChild(el("h2", null, "Ce que tu sais d'Écho")); fe.appendChild(teteE);
+      var ul = el("ul", "fiche-echo-liste");
+      window.ECHO_FICHE.forEach(function (l) {
+        var connu = !l.apres || Sauvegarde.resolue(l.apres), li = el("li");
+        if (connu) li.textContent = l.texte; else { li.appendChild(el("span", "censure")); li.setAttribute("aria-label", "pas encore découvert"); }
+        ul.appendChild(li);
+      });
+      fe.appendChild(ul);
+    }
     var pr = el("div", "carte-fiches petite"); droite.appendChild(pr);
     pr.appendChild(el("h2", null, "Preuves"));
     if (!profil.preuves.length) pr.appendChild(el("p", "note-petite", "Aucune preuve pour l'instant. Elles arrivent avec les révélations de l'enquête."));

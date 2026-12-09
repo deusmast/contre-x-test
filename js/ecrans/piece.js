@@ -65,9 +65,12 @@
     var zone = el("div", "zone"); corps.appendChild(zone);
 
     var casesDom = {}, robot = null, robotImg = null, cap = null, plateau = null, scene = null, alarme = null;
+    // « terrain » = le message (échec ou réussite) juste au-dessus de la carte, là où le regard suit la sonde
+    var terrain = el("div", "terrain"); zone.appendChild(terrain);
+    var retourBox = el("div"); retourBox.setAttribute("role", "status"); retourBox.setAttribute("aria-live", "polite"); terrain.appendChild(retourBox);
     if (local) {
       scene = el("div", "scene-locale"); scene.appendChild(el("div", "etiquette", piece.lieu || ""));
-      robotImg = el("img"); robotImg.alt = "La sonde"; scene.appendChild(robotImg); zone.appendChild(scene);
+      robotImg = el("img"); robotImg.alt = "La sonde"; scene.appendChild(robotImg); terrain.appendChild(scene);
     } else {
       var haut = el("div", "plateau-rang");
       plateau = el("div", "plateau");
@@ -93,10 +96,9 @@
         if (piece.legende) { var lg = el("div", "legende"); lg.appendChild(el("b", null, "LA CARTE")); lg.appendChild(el("div", null, piece.legende)); cote.appendChild(lg); }
         haut.appendChild(cote);
       }
-      zone.appendChild(haut);
+      terrain.appendChild(haut);
     }
 
-    var retourBox = el("div"); retourBox.setAttribute("role", "status"); retourBox.setAttribute("aria-live", "polite"); zone.appendChild(retourBox);
 
     var suite = null;
     if (!prog) {
@@ -188,13 +190,13 @@
       btnLancer.disabled = S.enCours || S.fini; btnEffacer.disabled = S.enCours;
       indic.textContent = (S.fini || retourBox.firstChild) ? "" : (piece.indication || (S.seq.length + " ordre(s). Relis tout avant de lancer."));
     }
-    function majCode(courante, fautive) {
+    function majCode(courante, fautive, clignote) {
       code.innerHTML = "";
       code.appendChild(el("div", "titre", piece.titre_code || (prog ? "LE PROGRAMME, EN VRAI PYTHON" : "TON PROGRAMME, EN VRAI PYTHON")));
       if (!S.seq.length) { var l0 = el("div", "ligne"); l0.appendChild(el("span", "n", "1")); l0.appendChild(el("span", "t", "# rien pour l'instant")); code.appendChild(l0); return; }
       S.seq.forEach(function (id, i) {
         var entouree = prog && S.aide >= 3 && !S.fini && piece.entourer && piece.entourer.indexOf(S.uid[i]) >= 0;
-        var l = el("div", "ligne" + (i === courante ? " courante" : "") + (i === fautive ? " fautive" : "") + (entouree ? " entouree" : ""));
+        var l = el("div", "ligne" + (i === courante ? " courante" : "") + (i === fautive ? " fautive" + (clignote ? " clignote" : "") : "") + (entouree ? " entouree" : ""));
         l.appendChild(el("span", "n", String(i + 1)));
         l.appendChild(el("span", "t", BLOCS[id].code));
         if (prog) {
@@ -211,8 +213,21 @@
         code.appendChild(l);
       });
     }
-    function message(type, texte) {
+    function message(type, texte, plus) {
       retourBox.innerHTML = ""; if (!type) { indic.textContent = piece.indication || ""; return; }
+      if (type === "echec") {   // Écho parle, en grand, au-dessus de la carte (docs/16, écran 6e)
+        plus = plus || {};
+        var er = el("div", "echec-radio" + (plus.statique ? " statique" : ""));
+        var ei = el("img"); ei.src = "assets/echo_base.webp"; ei.alt = ""; er.appendChild(ei);
+        var eb = el("div"); eb.appendChild(el("div", "echec-radio-titre", "ÉCHO · RADIO"));
+        eb.appendChild(el("div", "echec-radio-texte", texte));
+        if (plus.ligne && texte.indexOf("ligne") < 0) eb.appendChild(el("div", "echec-radio-ligne", "Regarde la ligne " + plus.ligne + " de ton programme."));
+        if (plus.premier) eb.appendChild(el("div", "echec-radio-plus", "« Tu vois ? Ce n'est pas une faute. C'est un indice. »"));
+        er.appendChild(eb); retourBox.appendChild(er); indic.textContent = "";
+        var rc = terrain.getBoundingClientRect();
+        if (rc.top < 0 || rc.top > window.innerHeight * 0.6) terrain.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       var r = el("div", "retour " + type);
       r.appendChild(el("div", "pastille", type === "ok" ? "✓" : "!")); r.appendChild(el("div", null, texte));
       retourBox.appendChild(r); indic.textContent = "";
@@ -224,6 +239,7 @@
       if (robot) robot.classList.remove("secoue");
       message(null); majCode(null, null);
       for (var h in casesDom) casesDom[h].classList.remove("halo");
+      Array.prototype.forEach.call(zone.querySelectorAll(".tampon-indice"), function (t) { t.parentNode.removeChild(t); });
       if (alarme) { alarme.classList.remove("sonne"); }
     }
     function montrerAide(n) {
@@ -233,6 +249,11 @@
       majPointilles(); majSuite();
     }
     function halo(cible) { if (!cible) return; var d = casesDom[cible.x + "," + cible.y]; if (d) d.classList.add("halo"); }
+    // tampon rouge « INDICE » sur la case où la sonde s'est arrêtée (ou sur la sonde, faute de case)
+    function tamponIndice(cible) {
+      var hote = (cible && casesDom[cible.x + "," + cible.y]) || robot || scene; if (!hote) return;
+      hote.appendChild(el("span", "tampon-indice", "Indice"));
+    }
     function texteEchec(raison, ligne) {
       var t = (piece.echecs && piece.echecs[raison]) || ECHECS_PAR_DEFAUT[raison] || ECHECS_PAR_DEFAUT.court;
       return t.replace("{ligne}", ligne);
@@ -295,7 +316,7 @@
 
     btnLancer.addEventListener("click", async function () {
       if (S.enCours || S.fini) return;
-      if (!S.seq.length) { message("echec", texteEchec("vide", 0)); return; }
+      if (!S.seq.length) { message("echec", texteEchec("vide", 0), { statique: true }); return; }
       remettre(); S.enCours = true; majSuite();
       if (window.Journal) Journal.lancer();
       if (alarme) alarme.classList.add("sonne");
@@ -363,7 +384,8 @@
         var suiv = el("button", "btn jaune", opts.libelleSuite || "Continuer"); suiv.type = "button";
         suiv.addEventListener("click", function () { opts.apresSucces(stats); }); ligneBtn.appendChild(suiv);
       } else {
-        if (opts.onQuitter) { var retourD = el("button", "btn jaune", "Retour au dossier"); retourD.type = "button"; retourD.addEventListener("click", opts.onQuitter); ligneBtn.appendChild(retourD); }
+        if (opts.suivante) { var sv = el("button", "btn principal", opts.suivante.libelle); sv.type = "button"; sv.addEventListener("click", opts.suivante.aller); ligneBtn.appendChild(sv); }
+        if (opts.onQuitter) { var retourD = el("button", opts.suivante ? "btn second" : "btn jaune", "Retour au dossier"); retourD.type = "button"; retourD.addEventListener("click", opts.onQuitter); ligneBtn.appendChild(retourD); }
         ligneBtn.appendChild(rejouer);
       }
       fin.appendChild(ligneBtn);
@@ -374,12 +396,18 @@
       S.rates++;
       if (res.raison === "porte" || res.raison === "mur") etatSonde("bloquee");
       if (robot) { robot.classList.remove("secoue"); void robot.offsetWidth; robot.classList.add("secoue"); }
-      if (window.Sons) Sons.jouer("stamp", 0.45);
+      if (window.Sons) { Sons.jouer("cale"); setTimeout(function () { Sons.jouer("stamp", 0.5); }, 300); }
       halo(res.cible);
-      message("echec", texteEchec(res.raison, (res.ligneFautive != null ? res.ligneFautive : 0) + 1));
+      var dern = res.etapes.length ? res.etapes[res.etapes.length - 1] : res.depart;
+      var surSonde = res.raison === "court" || !res.cible || (dern && res.cible.x === dern.x && res.cible.y === dern.y);
+      tamponIndice(surSonde ? null : res.cible);   // sur la case qui bloque, ou sur la sonde elle-même
+      var profilJ = window.Sauvegarde && Sauvegarde.actif(), premier = !!(profilJ && !profilJ.premierIndiceVu);
+      if (premier) Sauvegarde.marquer("premierIndiceVu");
+      var numLigne = res.ligneFautive != null ? res.ligneFautive + 1 : null;
+      message("echec", texteEchec(res.raison, (res.ligneFautive != null ? res.ligneFautive : 0) + 1), { ligne: numLigne, premier: premier });
       if (S.rates > 4 && S.aide === 0) montrerAide(1);   // aide automatique après 4 essais ratés
       majSuite();
-      if (res.ligneFautive != null) majCode(null, res.ligneFautive);
+      if (res.ligneFautive != null) majCode(null, res.ligneFautive, true);
     }
 
     remettre(); majSuite();
