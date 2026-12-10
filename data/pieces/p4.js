@@ -27,5 +27,6 @@ window.PIECES.p4 = {
   succes: "Ça marche ! Tu as trouvé le bug et tu l'as corrigé.",
   fin_radio: "Une erreur, c'est un indice. Tu viens de le prouver.",
   trouve: "Le Greffe, par haut-parleur : « Visite non inscrite. »",
+  trouve_voix: "Visite non inscrite.",
   fiche: "bug"
 };

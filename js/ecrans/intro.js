@@ -1,7 +1,7 @@
 // Intro animée (validée, 26 s) : chronologie reprise de la maquette IntroAnim.
 (function () {
   var DUREE = 26;
-  var VOIX = ["assets/voix/echo_intro_1.wav", "assets/voix/echo_intro_2.wav", "assets/voix/echo_intro_3.wav"];
+  var VOIX = ["assets/voix/echo_intro_1.wav?v=20261210", "assets/voix/echo_intro_2.wav", "assets/voix/echo_intro_3.wav"];   // ?v : la voix 1 a été refaite (« Toi ? »)
   var VOIX_A = [12.6, 15.0, 17.2];
   var TEXTES = {
     l1: ["Un serveur vient d'être ouvert de l'intérieur.", 4.8, 30],
@@ -146,6 +146,7 @@
       image(t); raf = requestAnimationFrame(boucle);
     }
     function lancer(avecSon) {
+      if (window.Sons) Sons.muet = !avecSon;   // « sans le son » vaut aussi pour la suite (voix d'Écho)
       attente.style.display = "none"; lancee = true;
       arreterSon(); cancelAnimationFrame(raf);
       btnSuite.style.display = "none"; btnRejouer.style.display = "none";

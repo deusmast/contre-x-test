@@ -32,6 +32,7 @@
     var prochainUid = 100;
     depart();
     if (window.Journal) Journal.debut(piece.id);
+    if (window.Voix) Voix.dire(piece.radio);   // voix d'Écho, si elle est enregistrée (data/voix.js)
 
     racine.innerHTML = "";
     var page = el("div", "piece"); racine.appendChild(page);
@@ -39,7 +40,7 @@
     // --- barre du haut
     var barre = el("div", "piece-barre");
     var gb = el("div", "barre-gauche");
-    if (opts.onQuitter) { var q = el("button", "quitter", "← DOSSIER"); q.type = "button"; q.addEventListener("click", function () { if (window.Journal) Journal.abandon({ rates: S.rates, aide: S.aide }); opts.onQuitter(); }); gb.appendChild(q); }
+    if (opts.onQuitter) { var q = el("button", "quitter", "← DOSSIER"); q.type = "button"; q.addEventListener("click", function () { if (window.Journal) Journal.abandon({ rates: S.rates, aide: S.aide }); if (window.Voix) Voix.arreter(); opts.onQuitter(); }); gb.appendChild(q); }
     gb.appendChild(el("h1", null, "Affaire " + piece.affaire + " · " + (piece.etiquette || "Pièce " + piece.numero) + " · " + piece.titre));
     barre.appendChild(gb);
     var modes = el("div", "modes");
@@ -345,10 +346,13 @@
       fin.innerHTML = "";
       var echo = el("div", "radio"); echo.appendChild(el("div", "etiquette", "ÉCHO · RADIO")); echo.appendChild(el("p", null, "« " + (piece.fin_radio || "") + " »"));
       if (piece.fin_radio) fin.appendChild(echo);
+      if (window.Voix) setTimeout(function () {
+        Voix.dire(piece.fin_radio || "", function () { if (piece.trouve_voix) setTimeout(function () { Voix.dire(piece.trouve_voix); }, 400); });
+      }, 700);
       if (piece.question) {
         var qb = el("button", "btn second", piece.question.texte); qb.type = "button";
         qb.addEventListener("click", function () {
-          qb.disabled = true; echoImg.src = "assets/echo_esquive.webp";
+          qb.disabled = true; echoImg.src = "assets/echo_esquive.webp"; if (window.Voix) Voix.dire(piece.question.reponse);
           var r = el("div", "radio"); r.appendChild(el("div", "etiquette", "ÉCHO · RADIO")); r.appendChild(el("p", null, "« " + piece.question.reponse + " »"));
           fin.insertBefore(r, qb.nextSibling);
         });
@@ -402,7 +406,7 @@
       var surSonde = res.raison === "court" || !res.cible || (dern && res.cible.x === dern.x && res.cible.y === dern.y);
       tamponIndice(surSonde ? null : res.cible);   // sur la case qui bloque, ou sur la sonde elle-même
       var profilJ = window.Sauvegarde && Sauvegarde.actif(), premier = !!(profilJ && !profilJ.premierIndiceVu);
-      if (premier) Sauvegarde.marquer("premierIndiceVu");
+      if (premier) { Sauvegarde.marquer("premierIndiceVu"); if (window.Voix) setTimeout(function () { Voix.dire("Tu vois ? Elle s'est arrêtée là où ça cloche. Le reste, c'est à toi."); }, 600); }
       var numLigne = res.ligneFautive != null ? res.ligneFautive + 1 : null;
       message("echec", texteEchec(res.raison, (res.ligneFautive != null ? res.ligneFautive : 0) + 1), { ligne: numLigne, premier: premier });
       if (S.rates > 4 && S.aide === 0) montrerAide(1);   // aide automatique après 4 essais ratés

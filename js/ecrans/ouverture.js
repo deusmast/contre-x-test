@@ -10,7 +10,7 @@
     var profil = Sauvegarde.actif(), prenom = profil ? profil.nom : "";
     var minuteurs = [];
     function plus(ms, f) { minuteurs.push(setTimeout(f, ms)); }
-    function finir() { minuteurs.forEach(clearTimeout); minuteurs = []; onFini(); }
+    function finir() { minuteurs.forEach(clearTimeout); minuteurs = []; if (window.Voix) Voix.arreter(); onFini(); }
 
     racine.innerHTML = "";
     var page = el("div", "ouv"); racine.appendChild(page);
@@ -51,7 +51,7 @@
       function apres() {
         plus(500, function () { nom.appendChild(el("span", "ouv-badge-barre")); });
         plus(1100, function () { badge.appendChild(el("div", "ouv-badge-tampon", "Recrue")); son("stamp", 0.8); });
-        plus(1700, function () { greffe.textContent = "LE GREFFE : « Période d'essai. Votre nom sera affiché après cinq nuits. »"; });
+        plus(1700, function () { greffe.textContent = "LE GREFFE : « Période d'essai. Votre nom sera affiché après cinq nuits. »"; if (window.Voix) Voix.dire("Période d'essai. Votre nom sera affiché après cinq nuits."); });
         plus(2400, function () { var b = bouton("Monter au poste", c3); zoneB.appendChild(b); b.focus(); });
       }
     }
@@ -110,7 +110,9 @@
   function liaison(racine, onFini) {
     var minuteurs = [], fini = false;
     function plus(ms, f) { minuteurs.push(setTimeout(f, ms)); }
-    function finir() { if (fini) return; fini = true; minuteurs.forEach(clearTimeout); minuteurs = []; onFini(); }
+    function finir() { if (fini) return; fini = true; minuteurs.forEach(clearTimeout); minuteurs = []; if (window.Voix) Voix.arreter(); onFini(); }
+    // les voix de la liaison sont préparées dès l'ouverture (pas d'attente entre deux répliques)
+    if (window.Voix) ECHANGES.forEach(function (e) { Voix.preparer(e.echo); e.reponses.forEach(function (r) { if (r[1]) Voix.preparer(r[1]); }); });
 
     racine.innerHTML = "";
     var page = el("div", "liaison"); racine.appendChild(page);
@@ -126,17 +128,23 @@
     var choix = el("div", "liaison-choix"); boite.appendChild(choix);
 
     // une réplique d'Écho, tapée au rythme de la voix (toucher le texte = tout afficher)
+    // avec voix : le texte s'écrit au rythme de la voix, et on attend la fin de la voix ; toucher le texte = tout afficher et couper la voix
     function dire(texte, ensuite) {
-      var p = el("p", "liaison-echo"), n = 0, saute = false; fil.appendChild(p);
+      var p = el("p", "liaison-echo"), n = 0, saute = false, voixFinie = true, texteFini = false, parti = false, pas = 0; fil.appendChild(p);
       page.classList.add("parle");
-      function suite() { page.classList.remove("parle"); ensuite(); if (choix.scrollIntoView) choix.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
-      p.addEventListener("click", function () { saute = true; });
-      (function taper() {
+      function suite() { if (parti || !voixFinie || !texteFini) return; parti = true; page.classList.remove("parle"); ensuite(); if (choix.scrollIntoView) choix.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      p.addEventListener("click", function () { saute = true; if (window.Voix) Voix.arreter(); voixFinie = true; });
+      function taper() {
         if (fini) return;
         if (saute) n = texte.length;
         p.textContent = texte.slice(0, n);
-        if (n < texte.length) { n += 1; plus(texte.charAt(n - 1) === "." ? 260 : 26, taper); } else plus(350, suite);
-      })();
+        if (n < texte.length) { n += 1; plus(pas || (texte.charAt(n - 1) === "." ? 260 : 26), taper); } else { texteFini = true; plus(350, suite); }
+      }
+      var demarrage = window.Voix ? Voix.dire(texte, function () { voixFinie = true; plus(250, suite); }) : Promise.resolve({ duree: 0 });
+      demarrage.then(function (r) {
+        if (r.duree > 0) { voixFinie = false; pas = Math.max(12, r.duree * 1000 * 0.9 / texte.length); if (saute) { Voix.arreter(); voixFinie = true; } }
+        taper();
+      });
     }
     function moi(texte) { fil.appendChild(el("p", "liaison-moi", texte)); }
     function echange(k) {

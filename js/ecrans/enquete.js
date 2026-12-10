@@ -18,7 +18,8 @@
     var S = { phase: 1, seen: {}, seq: [], fb: "", hint: false, echo: "Ne touche à rien avant d'avoir regardé.", beat: 0, mauvais: 0, clue: "Quatre zones à examiner." };
     var timers = [];
     function plus(ms, fn) { timers.push(setTimeout(fn, ms)); }
-    function quitter() { timers.forEach(clearTimeout); timers = []; Sons.fermer(); actions.retour(); }
+    var dejaDit = null;   // la voix d'une réplique ne se rejoue pas à chaque rafraîchissement
+    function quitter() { timers.forEach(clearTimeout); timers = []; if (window.Voix) Voix.arreter(); Sons.fermer(); actions.retour(); }
 
     function cadre(titreEtape, contenu, imgEcho) {
       racine.innerHTML = "";
@@ -34,6 +35,7 @@
       var main = el("div", "zone enq-main"); corps.appendChild(main);
       var cote = el("div", "colonne"); corps.appendChild(cote);
       var radio = el("div", "enq-radio"); radio.appendChild(el("div", "enq-radio-titre", "ÉCHO · RADIO")); radio.appendChild(el("div", "enq-radio-texte", "« " + S.echo + " »")); cote.appendChild(radio);
+      if (window.Voix && S.echo !== dejaDit) { dejaDit = S.echo; Voix.dire(S.echo); }
       var im = el("img", "enq-echo"); im.src = imgEcho || "assets/echo_base.webp"; im.alt = "Écho"; cote.appendChild(im);
       contenu(main, cote);
       return { main: main, cote: cote };
