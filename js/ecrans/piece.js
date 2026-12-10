@@ -222,7 +222,7 @@
         var eb = el("div"); eb.appendChild(el("div", "echec-radio-titre", "ÉCHO · RADIO"));
         eb.appendChild(el("div", "echec-radio-texte", texte));
         if (plus.ligne && texte.indexOf("ligne") < 0) eb.appendChild(el("div", "echec-radio-ligne", "Regarde la ligne " + plus.ligne + " de ton programme."));
-        if (plus.premier) eb.appendChild(el("div", "echec-radio-plus", "« Tu vois ? Ce n'est pas une faute. C'est un indice. »"));
+        if (plus.premier) eb.appendChild(el("div", "echec-radio-plus", "« Tu vois ? Elle s'est arrêtée là où ça cloche. Le reste, c'est à toi. »"));
         er.appendChild(eb); retourBox.appendChild(er); indic.textContent = "";
         var rc = terrain.getBoundingClientRect();
         if (rc.top < 0 || rc.top > window.innerHeight * 0.6) terrain.scrollIntoView({ behavior: "smooth", block: "start" });

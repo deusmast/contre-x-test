@@ -8,7 +8,7 @@ window.PIECES.p5 = {
   legende: "Les blocs noirs sont des murs. Le rond jaune montre où la sonde regarde. Une porte fermée s'ouvre quand la sonde est juste devant.",
   alarme: true,
   blocs: ["avancer", "tourner_droite", "ouvrir_porte"], emplacements_max: 10,
-  radio: "Une alarme se déclenche dans 2 minutes. Tu as trois ordres de plus à donner cette fois. Réfléchis avant de lancer.",
+  radio: "Une alarme se déclenche dans deux minutes. Tu as trois ordres de plus à donner cette fois. Réfléchis avant de lancer.",
   idee: { titre: "L'idée en image", etapes: ["Regarder", "Prévoir", "Lancer"], texte: "Comme un itinéraire avant de partir : on regarde la carte, on prévoit tout le trajet, et seulement ensuite on démarre." },
   echecs: {
     vide: "Ton programme est vide. Ajoute des ordres.",
